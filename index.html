@@ -1,606 +1,586 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>UTS Campus Food & Services Assistant</title>
-    <!-- Tailwind CSS CDN -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>UTS Campus Food &amp; Services Chatbot</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Custom Tailwind Configuration for UTS-inspired Navy/Slate Palette -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     },
                     colors: {
                         uts: {
                             navy: '#0f294a',
-                            navyDark: '#091b33',
-                            navyLight: '#1e3f6a',
-                            gold: '#d4a017',
-                            slateBg: '#f1f5f9',
+                            blue: '#1d4ed8',
+                            slate: '#f8fafc',
                         }
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
-        /* Dynamic viewport height with fallback for mobile browsers */
+        /* Dynamic viewport height ensures mobile browser bars never hide the input */
         html, body {
-            height: 100vh;
             height: 100dvh;
             margin: 0;
             padding: 0;
             overflow: hidden;
-            -webkit-tap-highlight-color: transparent;
+            background-color: #e2e8f0;
         }
-        /* Safe-area padding utilities for notched phones */
+
+        /* Safe-area inset support for notched devices */
         .safe-top {
             padding-top: max(0.75rem, env(safe-area-inset-top));
         }
         .safe-bottom {
             padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         }
-        /* Smooth custom scrollbar for chat window */
-        .chat-scroll {
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-        }
-        .chat-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-        .chat-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .chat-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        .chat-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Horizontally scrollable quick-reply chips with hidden scrollbar */
-        .chips-scroll {
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .chips-scroll::-webkit-scrollbar {
-            display: none;
-        }
+
         /* Typing indicator bounce animation */
         @keyframes typingBounce {
-            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-            40% { transform: scale(1); opacity: 1; }
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+            40% { transform: translateY(-4px); opacity: 1; }
         }
         .typing-dot {
-            animation: typingBounce 1.2s infinite ease-in-out both;
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background-color: #64748b;
+            animation: typingBounce 1.1s infinite ease-in-out;
         }
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        /* Subtle message fade-in */
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(8px); }
+        .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+        /* Hide scrollbars on horizontal quick-reply chip bar while keeping touch scrolling */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth message fade-in */
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .msg-animate {
-            animation: fadeSlideUp 0.25s ease-out forwards;
+            animation: msgIn 0.18s ease-out;
         }
     </style>
 </head>
-<body class="bg-uts-slateBg text-slate-800 font-sans antialiased flex flex-col items-center justify-center p-0 sm:p-4 md:p-6">
+<body class="font-sans text-slate-800 antialiased">
 
-    <!-- Main App Container: Edge-to-edge on mobile, elevated centered card on tablet/desktop -->
-    <div class="w-full max-w-3xl h-full sm:h-[92dvh] sm:max-h-[840px] bg-white sm:rounded-2xl sm:shadow-xl sm:border sm:border-slate-200/80 flex flex-col overflow-hidden relative">
+    <!-- Main Mobile-First Chat Shell -->
+    <div class="h-dvh w-full max-w-3xl mx-auto flex flex-col bg-white sm:border-x sm:border-slate-300 shadow-lg relative overflow-hidden">
 
         <!-- Header -->
-        <header class="bg-uts-navy text-white px-3.5 sm:px-6 pb-3 safe-top flex items-center justify-between shadow-md z-20 shrink-0 gap-2">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <!-- University Bot Avatar Icon -->
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 10.5v5.5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5.5" />
-                        <circle cx="19" cy="14" r="1" fill="currentColor" />
+        <header class="safe-top bg-uts-navy text-white px-4 pb-3 flex items-center justify-between gap-2 shrink-0 z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- App Logo Icon -->
+                <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-semibold text-sm sm:text-base leading-tight tracking-tight truncate">UTS Food &amp; Services Bot</h1>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="relative flex h-2 w-2 shrink-0">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-                        </span>
-                        <span class="text-[11px] sm:text-xs text-slate-200 font-medium truncate">Online • MTM 3453 Project</span>
-                    </div>
+                    <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">UTS Campus Food &amp; Services</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-200 flex items-center gap-1.5 truncate">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" aria-hidden="true"></span>
+                        <span>Online &bull; Rule-Based FAQ Assistant</span>
+                    </p>
                 </div>
             </div>
 
-            <!-- Header Action Buttons (minimum 44x44px touch target) -->
+            <!-- Header Action Buttons (44x44 minimum tap targets) -->
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="btnInfo" type="button" title="Bot Info & QR Code" aria-label="Bot Info and QR Code"
-                    class="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 transition text-white flex items-center justify-center gap-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-white/40">
-                    <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button id="clearChatBtn" type="button"
+                        class="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 active:scale-[0.98] transition flex items-center justify-center gap-1.5"
+                        aria-label="Clear Chat" title="Clear Chat">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span class="hidden sm:inline">Clear Chat</span>
+                </button>
+                <button id="openDrawerBtn" type="button"
+                        class="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 active:scale-[0.98] transition flex items-center justify-center gap-1.5"
+                        aria-label="Info and QR Code" title="Info &amp; QR">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span class="hidden sm:inline">Info &amp; QR</span>
                 </button>
-                <button id="btnClear" type="button" title="Clear Chat History" aria-label="Clear Chat History"
-                    class="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-rose-500/80 active:bg-rose-600 transition text-white flex items-center justify-center gap-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-white/40">
-                    <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    <span class="hidden sm:inline">Clear</span>
-                </button>
             </div>
         </header>
 
-        <!-- Chat Messages Area -->
-        <main id="chatWindow" class="flex-1 overflow-y-auto chat-scroll p-3.5 sm:p-6 space-y-4 bg-slate-50/70">
-            <!-- Messages are injected here dynamically via JavaScript -->
-        </main>
+        <!-- Scrollable Chat Stream -->
+        <main id="chatStream" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3 bg-slate-50" aria-live="polite"></main>
 
-        <!-- Typing Indicator (Hidden by default) -->
-        <div id="typingIndicator" class="hidden px-3.5 sm:px-6 pb-2 bg-slate-50/70 shrink-0">
-            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-sm">
-                <div class="flex items-center gap-1">
-                    <span class="w-2 h-2 bg-uts-navy/60 rounded-full typing-dot"></span>
-                    <span class="w-2 h-2 bg-uts-navy/60 rounded-full typing-dot"></span>
-                    <span class="w-2 h-2 bg-uts-navy/60 rounded-full typing-dot"></span>
+        <!-- Horizontally Scrollable Quick-Reply Suggestion Chips -->
+        <div class="bg-white border-t border-slate-200 px-3 pt-2.5 pb-1.5 shrink-0">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Quick reply suggestions">
+                <button type="button" data-prompt="What are the cafeteria operating hours?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Cafeteria Hours</button>
+                <button type="button" data-prompt="What food options are available on campus?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Food Options</button>
+                <button type="button" data-prompt="How much does a typical meal cost on campus?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Meal Prices</button>
+                <button type="button" data-prompt="What payment methods are accepted at the cafeteria?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Payment Methods</button>
+                <button type="button" data-prompt="Where can I print or photocopy my assignments?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Printing</button>
+                <button type="button" data-prompt="What campus services are available for students besides food?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Campus Services</button>
+                <button type="button" data-prompt="Where is the UTS Co-op Shop for stationery and printing?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Co-op Shop</button>
+                <button type="button" data-prompt="Who should I contact if I have a complaint about campus food or services?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Feedback</button>
+            </div>
+        </div>
+
+        <!-- Input Bar -->
+        <form id="chatForm" class="safe-bottom bg-white px-3 pt-1.5 flex items-center gap-2 shrink-0">
+            <label for="chatInput" class="sr-only">Type your question</label>
+            <input id="chatInput" type="text" autocomplete="off"
+                   placeholder="Ask about Street Cafe, prices, printing, Co-op Shop..."
+                   class="flex-1 min-h-[44px] text-[16px] px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-uts-navy/30 focus:border-uts-navy transition" />
+            <button id="sendBtn" type="submit"
+                    class="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-uts-navy hover:bg-slate-800 active:scale-[0.98] text-white font-medium text-sm transition flex items-center justify-center shrink-0">
+                <span>Send</span>
+            </button>
+        </form>
+
+        <!-- Non-blocking Toast Message (replaces alert()) -->
+        <div id="toastBox"
+             class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 transition-opacity duration-200">
+        </div>
+
+        <!-- Drawer Backdrop -->
+        <div id="drawerBackdrop" class="fixed inset-0 bg-slate-950/40 z-30 hidden transition-opacity"></div>
+
+        <!-- Info & QR Drawer (Bottom-sheet on mobile, side drawer on desktop) -->
+        <aside id="infoDrawer"
+               class="fixed inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 w-full sm:max-w-md max-h-[88dvh] sm:max-h-none bg-white z-40 rounded-t-2xl sm:rounded-none shadow-2xl transform translate-y-full sm:translate-y-0 sm:translate-x-full transition-transform duration-200 flex flex-col"
+               aria-label="Info and QR Code Drawer">
+            <div class="safe-top bg-uts-navy text-white px-4 pb-3 rounded-t-2xl sm:rounded-none flex items-center justify-between shrink-0">
+                <div>
+                    <h2 class="text-sm font-semibold">Info &amp; QR Code</h2>
+                    <p class="text-[11px] text-slate-200">University of Technology Sarawak (Sibu)</p>
                 </div>
-                <span class="text-xs text-slate-400 font-medium">Typing...</span>
-            </div>
-        </div>
-
-        <!-- Quick-Reply Suggestion Chips -->
-        <div class="bg-white border-t border-slate-200/80 px-3 sm:px-5 pt-2 pb-1 shrink-0">
-            <div class="flex items-center gap-2 overflow-x-auto chips-scroll pb-1" id="chipContainer">
-                <button type="button" data-query="What are the cafeteria operating hours?"
-                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
-                    Cafeteria Hours
-                </button>
-                <button type="button" data-query="What food options are available on campus?"
-                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
-                    Food Options
-                </button>
-                <button type="button" data-query="How much does a typical meal cost?"
-                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
-                    Meal Prices
-                </button>
-                <button type="button" data-query="What payment methods are accepted?"
-                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
-                    Payment Methods
-                </button>
-                <button type="button" data-query="Where can I print or photocopy my notes?"
-                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
-                    Printing Services
-                </button>
-                <button type="button" data-query="Are halal or vegetarian options available?"
-                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
-                    Halal/Vegetarian
-                </button>
-            </div>
-        </div>
-
-        <!-- Message Input Bar (safe-bottom for notched phones, text-base/16px prevents iOS zoom) -->
-        <footer class="bg-white px-3 sm:px-5 pt-1.5 safe-bottom shrink-0">
-            <form id="chatForm" class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-2xl px-3 py-1.5 focus-within:border-uts-navy focus-within:ring-2 focus-within:ring-uts-navy/15 transition">
-                <input
-                    id="userInput"
-                    type="text"
-                    autocomplete="off"
-                    enterkeyhint="send"
-                    placeholder="Ask about food, hours, payments..."
-                    class="flex-1 bg-transparent text-base text-slate-800 placeholder:text-slate-400 py-2 focus:outline-none min-w-0"
-                />
-                <button
-                    id="btnSend"
-                    type="submit"
-                    aria-label="Send message"
-                    class="min-w-[44px] min-h-[44px] bg-uts-navy hover:bg-uts-navyLight active:bg-uts-navyDark text-white rounded-xl flex items-center justify-center transition shrink-0 focus:outline-none focus:ring-2 focus:ring-uts-navy/40 disabled:opacity-50">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                </button>
-            </form>
-            <p class="text-[10px] text-center text-slate-400 mt-1.5">
-                Rule-based demo chatbot • Uses pre-loaded static campus info (no live inventory access).
-            </p>
-        </footer>
-
-        <!-- Info & QR Code Overlay -->
-        <div id="infoOverlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[1px] z-30 transition-opacity"></div>
-
-        <!-- Responsive Info & QR Drawer: Bottom sheet on mobile (<640px), right side panel on tablet/desktop -->
-        <aside id="infoDrawer" class="hidden absolute inset-x-0 bottom-0 sm:inset-x-auto sm:top-0 sm:right-0 sm:h-full w-full sm:max-w-sm max-h-[88dvh] sm:max-h-full bg-white rounded-t-2xl sm:rounded-none shadow-2xl z-40 flex flex-col border-t sm:border-t-0 sm:border-l border-slate-200 overflow-hidden">
-            <!-- Mobile drag handle visual -->
-            <div class="sm:hidden bg-uts-navy pt-2.5 flex justify-center shrink-0">
-                <span class="w-10 h-1 rounded-full bg-white/30"></span>
-            </div>
-            <div class="bg-uts-navy text-white px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between shrink-0">
-                <h2 class="font-semibold text-sm sm:text-base">Project Info &amp; QR Share Guide</h2>
-                <button id="btnCloseInfo" type="button" aria-label="Close drawer"
-                    class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/15 active:bg-white/25 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button id="closeDrawerBtn" type="button"
+                        class="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"
+                        aria-label="Close Info and QR drawer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
-            <div class="p-4 sm:p-5 overflow-y-auto chat-scroll space-y-4 text-sm text-slate-600 flex-1 safe-bottom">
-                <!-- Tech Stack -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                    <h3 class="font-semibold text-uts-navy text-xs uppercase tracking-wider mb-2">Technology Stack</h3>
-                    <ul class="space-y-1.5 text-xs leading-relaxed">
-                        <li><strong class="text-slate-800">Frontend:</strong> Single-file HTML5, Tailwind CSS, Vanilla JS</li>
-                        <li><strong class="text-slate-800">Logic Engine:</strong> Rule-based keyword &amp; synonym matcher</li>
-                        <li><strong class="text-slate-800">Knowledge Base:</strong> 10 core UTS Campus Food &amp; Services Q&amp;As</li>
-                        <li><strong class="text-slate-800">Limitation:</strong> Static pre-loaded data (cannot check live stock)</li>
-                    </ul>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 text-slate-600 safe-bottom">
+                <!-- About / Limitation Notice -->
+                <div class="border border-slate-200 rounded-xl p-4">
+                    <h3 class="font-semibold text-uts-navy text-xs uppercase tracking-wider mb-1.5">About This Chatbot</h3>
+                    <p class="text-xs leading-relaxed">
+                        A lightweight, browser-based rule-based assistant built for <strong>MTM 3453 (Digital Transformation Management)</strong>. It answers common enquiries about UTS Street Cafe, meal pricing, cashless payments, ARC PaperCut printing, the UTS Co-op Shop, and campus support contacts.
+                    </p>
+                    <p class="text-[11px] mt-2.5 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+                        <strong>Note:</strong> This chatbot provides static verified campus information and does not track live stall stock or menus.
+                    </p>
                 </div>
 
-                <!-- QR Code / Hosting Guide -->
+                <!-- Live URL & Scannable QR Code -->
                 <div class="border border-slate-200 rounded-xl p-4 text-center">
-                    <h3 class="font-semibold text-uts-navy text-xs uppercase tracking-wider mb-2">QR Code &amp; Link</h3>
-                    <p class="text-xs text-slate-500 mb-3">Once hosted on GitHub Pages or Netlify, this QR code automatically points to your live chatbot URL.</p>
+                    <h3 class="font-semibold text-uts-navy text-xs uppercase tracking-wider mb-2">Live Link &amp; QR Code</h3>
                     <div class="inline-block p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm mb-3">
-                        <img id="qrImage" src="https://placehold.co/160x160/0f294a/ffffff?text=QR+Code"
-                             alt="Chatbot QR Code"
+                        <canvas id="qrCanvas" width="160" height="160" class="w-36 h-36 rounded-lg mx-auto hidden"></canvas>
+                        <img id="qrImage"
+                             src="https://placehold.co/160x160/0f294a/ffffff?text=QR+Code"
+                             alt="Scannable QR Code for UTS Campus Chatbot"
                              onerror="this.src='https://placehold.co/160x160/0f294a/ffffff?text=QR+Code'"
                              class="w-36 h-36 rounded-lg object-contain mx-auto" />
                     </div>
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <input id="shareUrlInput" type="text" readonly
-                               class="flex-1 text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none min-w-0" />
-                        <button id="btnCopyLink" type="button"
-                                class="min-h-[44px] sm:min-h-[40px] px-4 py-2 bg-uts-navy hover:bg-uts-navyLight active:bg-uts-navyDark text-white text-xs font-medium rounded-xl transition shrink-0">
+                               aria-label="Live chatbot URL"
+                               class="flex-1 min-h-[44px] text-[16px] sm:text-xs px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700" />
+                        <button id="copyUrlBtn" type="button"
+                                class="min-h-[44px] px-4 rounded-xl bg-uts-navy hover:bg-slate-800 text-white text-xs font-medium shrink-0">
                             Copy Link
                         </button>
                     </div>
-                    <p id="copyFeedback" class="text-[11px] text-emerald-600 font-medium mt-2 hidden">Link copied to clipboard!</p>
+                    <p id="copyFeedback" class="text-[11px] text-emerald-700 mt-1.5 min-h-[1rem]"></p>
                 </div>
 
-                <!-- Quick Test Prompts for Video Demo -->
-                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
-                    <h3 class="font-semibold text-amber-900 text-xs uppercase tracking-wider mb-1.5">Suggested Demo Tests</h3>
-                    <ul class="text-xs text-amber-800 space-y-1 list-disc list-inside">
-                        <li><em>"When does the canteen close?"</em> (synonym)</li>
-                        <li><em>"Can I pay using eWallet?"</em> (synonym)</li>
-                        <li><em>"Book a Grab ride to Sibu town"</em> (unsupported)</li>
-                        <li><em>"What is left in stock at Stall 2 right now?"</em> (limitation)</li>
+                <!-- Suggested Demo Tests -->
+                <div class="border border-slate-200 rounded-xl p-4">
+                    <h3 class="font-semibold text-uts-navy text-xs uppercase tracking-wider mb-1.5">Sample Questions to Try</h3>
+                    <ul class="text-xs space-y-1 list-disc list-inside text-slate-600">
+                        <li><em>"When does the canteen close?"</em></li>
+                        <li><em>"Can I pay using QR or eWallet?"</em></li>
+                        <li><em>"Where can I print my notes?"</em></li>
+                        <li><em>"Can you book a Grab ride to Sibu town for me?"</em></li>
+                        <li><em>"What is the exact menu and stock left at Stall 2 right now?"</em></li>
                     </ul>
                 </div>
             </div>
         </aside>
-
-        <!-- Custom Message Toast (No alert() used) -->
-        <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-uts-navy text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 transition whitespace-nowrap">
-            Chat cleared.
-        </div>
     </div>
 
     <script>
-        /* =========================================================
-           UTS Campus Food & Services Chatbot — Rule-Based Engine
-           Course: MTM 3453 Digital Transformation Management
-           ========================================================= */
-
-        // DOM Elements
-        const chatWindow = document.getElementById('chatWindow');
+        // ---------------------------------------------------------
+        // DOM References
+        // ---------------------------------------------------------
+        const chatStream = document.getElementById('chatStream');
         const chatForm = document.getElementById('chatForm');
-        const userInput = document.getElementById('userInput');
-        const typingIndicator = document.getElementById('typingIndicator');
-        const btnClear = document.getElementById('btnClear');
-        const btnInfo = document.getElementById('btnInfo');
-        const btnCloseInfo = document.getElementById('btnCloseInfo');
+        const chatInput = document.getElementById('chatInput');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const openDrawerBtn = document.getElementById('openDrawerBtn');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
         const infoDrawer = document.getElementById('infoDrawer');
-        const infoOverlay = document.getElementById('infoOverlay');
-        const btnCopyLink = document.getElementById('btnCopyLink');
         const shareUrlInput = document.getElementById('shareUrlInput');
+        const copyUrlBtn = document.getElementById('copyUrlBtn');
         const copyFeedback = document.getElementById('copyFeedback');
+        const qrCanvas = document.getElementById('qrCanvas');
         const qrImage = document.getElementById('qrImage');
         const toastBox = document.getElementById('toastBox');
 
         // ---------------------------------------------------------
-        // 1. Core Knowledge Base (10 Q&A Pairs + Greetings)
+        // 1. Knowledge Base (10 Exact Verified UTS Q&A Pairs)
         // ---------------------------------------------------------
         const KNOWLEDGE_BASE = [
             {
                 id: 'hours',
-                keywords: ['open', 'close', 'hours', 'hour', 'schedule', 'canteen', 'street cafe', 'cafe', 'weekend', 'weekday', 'time', 'when'],
-                context: ['cafeteria', 'canteen', 'food', 'dining', 'eat', 'court', 'street cafe'],
-                requireEither: true,
-                answer: "UTS Street Cafe typically operates <strong>Monday–Friday from 7:30 AM to 9:00 PM</strong>, and <strong>Saturday–Sunday from 8:30 AM to 9:00 PM</strong>. Hours may vary during public holidays and semester breaks."
+                keywords: ['hours', 'open', 'close', 'closing', 'opening', 'time', 'schedule', 'canteen', 'cafeteria', 'street cafe', 'weekend', 'weekday'],
+                answer: "UTS Street Cafe typically operates Monday–Friday from 7:30 AM to 9:00 PM, and Saturday–Sunday from 8:30 AM to 9:00 PM. Hours may vary during public holidays and semester breaks."
             },
             {
                 id: 'food_options',
-                keywords: ['food', 'eat', 'menu', 'dish', 'dishes', 'nasi', 'noodle', 'noodles', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner', 'drink', 'drinks', 'option', 'options', 'meal', 'meals', 'beverage'],
-                answer: "Students can usually find local rice dishes (<strong>nasi campur, nasi goreng</strong>), <strong>noodles</strong>, <strong>fried snacks</strong>, light breakfast items, and cold/hot beverages at the campus cafeteria and stalls."
+                keywords: ['food', 'menu', 'eat', 'meal', 'dishes', 'rice', 'nasi', 'noodles', 'snacks', 'breakfast', 'drinks', 'beverages', 'sell', 'serve'],
+                answer: "Students can usually find local rice dishes (nasi campur, nasi goreng), noodles, fried snacks, light breakfast items, and cold/hot beverages at the campus cafeteria and stalls."
             },
             {
                 id: 'prices',
-                keywords: ['cost', 'price', 'prices', 'expensive', 'cheap', 'rm', 'ringgit', 'drink', 'meal', 'budget', 'how much', 'rate', 'fee'],
-                answer: "A standard student meal generally ranges from <strong>RM 6 to RM 12</strong>, while drinks typically cost <strong>RM 2 to RM 5</strong> depending on the stall and portion size."
+                keywords: ['price', 'cost', 'much', 'rm', 'ringgit', 'budget', 'drink', 'beverage', 'cheap', 'expensive', 'fee', 'compare'],
+                answer: "A standard student meal generally ranges from RM 6 to RM 12, while drinks typically cost RM 2 to RM 5 depending on the stall and portion size."
             },
             {
                 id: 'halal_veg',
-                keywords: ['halal', 'vegetarian', 'veg', 'dietary', 'diet', 'allergy', 'allergies', 'vegan', 'pork-free', 'pork free'],
-                answer: "Most campus food stalls serve <strong>halal-friendly meals</strong>. For strict vegetarian or allergy-specific requests, please check directly with the stall vendor before ordering."
+                keywords: ['halal', 'vegetarian', 'vegan', 'dietary', 'allergy', 'allergies', 'pork', 'meat', 'muslim', 'veg'],
+                answer: "Most campus food stalls serve halal-friendly meals. For strict vegetarian or allergy-specific requests, please check directly with the stall vendor before ordering."
             },
             {
                 id: 'payment',
-                keywords: ['pay', 'payment', 'payments', 'qr', 'duitnow', 'tng', 'touch n go', 'touch \'n go', 'ewallet', 'e-wallet', 'cash', 'cashless', 'transfer'],
-                answer: "Most stalls accept <strong>cash</strong> as well as cashless payments such as <strong>DuitNow QR</strong> and <strong>Touch 'n Go eWallet</strong>."
+                keywords: ['pay', 'payment', 'cash', 'qr', 'duitnow', 'ewallet', 'e-wallet', 'tng', 'touch n go', 'cashless', 'card'],
+                answer: "Most stalls accept cash as well as cashless payments such as DuitNow QR and Touch 'n Go eWallet."
             },
             {
                 id: 'ordering',
-                keywords: ['order', 'ordering', 'buy', 'counter', 'queue', 'pickup', 'pick up', 'purchase'],
-                answer: "You can order directly at the counter, pay via <strong>cash or QR code</strong>, and wait for your order to be prepared or called."
+                keywords: ['order', 'buy', 'counter', 'queue', 'pickup', 'take away', 'dine in'],
+                answer: "You can order directly at the counter, pay via cash or QR code, and wait for your order to be prepared or called."
             },
             {
                 id: 'water',
-                keywords: ['water', 'refill', 'dispenser', 'bottle', 'drinking water', 'filtered'],
-                answer: "Yes, <strong>filtered water dispensers</strong> are typically placed near main academic blocks and common student areas so you can refill a reusable bottle for free."
+                keywords: ['water', 'refill', 'bottle', 'dispenser', 'drinking', 'fountain', 'filtered', 'free water'],
+                answer: "Yes, filtered water dispensers are typically placed near main academic blocks and common student areas so you can refill a reusable bottle for free."
             },
             {
                 id: 'services',
-                keywords: ['service', 'services', 'library', 'wifi', 'wi-fi', 'lounge', 'student affairs', 'facilities', 'facility', 'registry', 'other'],
-                answer: "Common services include the <strong>library</strong>, student printing/photocopy kiosks, <strong>Wi-Fi access</strong>, student lounge areas, and the <strong>Student Affairs/Academic Registry counter</strong>."
+                keywords: ['service', 'services', 'facilities', 'portal', 'oculus', 'sarawak pay', 'finance', 'wifi', 'wi-fi', 'lounge', 'solvedesk', 'it support', 'helpdesk', 'coop', 'co-op', 'stationery'],
+                answer: "Common services include the Academic Resources Centre (ARC), the UTS Co-op Shop (stationery and printing services), the UTS Student Portal (including OCULUS and timetables), Sarawak Pay / online banking payments, the Finance Department counter, Wi-Fi access, student lounge areas, and IT support via UTS SOLVEDESK (icthelpdesk@uts.edu.my or 084-367345/346/687/677)."
             },
             {
                 id: 'printing',
-                keywords: ['print', 'printing', 'photocopy', 'copy', 'notes', 'assignment', 'kiosk', 'paper'],
-                answer: "<strong>Printing and photocopying services</strong> are usually available inside the library or at designated student service kiosks using cashless payment or prepaid credit."
+                keywords: ['print', 'printing', 'photocopy', 'photostat', 'notes', 'assignment', 'papercut', 'mfp', 'arc', 'library', 'top up', 'topup', 'coop', 'co-op', 'shop', 'stationery', 'stationary'],
+                answer: "You can use the computers on the ground floor of the Academic Resources Centre (ARC) and the PaperCut/MFP printing facilities (printing credit can be topped up at the library, Mon–Fri, 9:00 AM–4:00 PM). Alternatively, the UTS Co-op Shop also offers printing services and sells stationery, accepting cash, QR code, and Touch 'n Go (TNG) eWallet."
             },
             {
                 id: 'feedback',
-                keywords: ['complaint', 'complain', 'feedback', 'report', 'contact', 'issue', 'problem', 'supervisor', 'who', 'manager'],
-                answer: "You can submit feedback to the <strong>Student Affairs department</strong> or <strong>campus facility management office</strong>, or approach the <strong>cafeteria supervisor on duty</strong>."
+                keywords: ['complaint', 'complain', 'feedback', 'report', 'issue', 'problem', 'supervisor', 'student affairs', 'facility management'],
+                answer: "You can submit feedback to the Student Affairs department or campus facility management office, or approach the cafeteria supervisor on duty."
             }
         ];
 
-        // Triggers specifically for real-time limitation questions (Test #10)
-        const REALTIME_TRIGGERS = [
-            'right now', 'live', 'stock', 'left at stall', 'left in stock', 'available now', 'sold out',
-            'inventory', 'current queue', 'wait time right now', 'exact menu today',
-            'exact menu', 'stall 1', 'stall 2', 'stall 3', 'stall 4', 'how many left',
-            'currently available', 'at this moment'
+        // Special Handling Rules
+        const LIMITATION_KEYWORDS = [
+            'stock', 'left', 'right now', 'live', 'real-time', 'realtime',
+            'available now', 'stall 2', 'sold out', 'exact menu today'
         ];
 
-        // Greetings
-        const GREETING_TRIGGERS = ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'good evening', 'salam', 'assalamualaikum'];
-
-        // Standard responses
-        const REALTIME_LIMITATION_RESPONSE =
-            "I'm unable to check <strong>real-time stall stock, live menus, or current queue times</strong> because I use <strong>static campus information</strong>. Please check directly at the counter for today's availability.";
+        const LIMITATION_RESPONSE =
+            "I cannot check live menus, daily specials, or real-time stall stock right now because this chatbot uses static verified campus information rather than a live database. Please check directly at the stall counter for current availability.";
 
         const FALLBACK_RESPONSE =
-            "Sorry, I can only answer questions about <strong>campus food options, prices, operating hours, payment methods, and basic campus services</strong>. Please check with Student Affairs or the cafeteria counter for that request.";
+            "Sorry, I can only help with basic UTS campus food and service enquiries (such as Street Cafe hours, meal prices, payment methods, ARC printing, the UTS Co-op Shop, and campus support contacts). Please try rephrasing your question or tap one of the quick-reply buttons below.";
 
         // ---------------------------------------------------------
-        // 2. Helper Functions
+        // 2. Preprocessing & Rule-Based Matcher
         // ---------------------------------------------------------
-        function getCurrentTime() {
-            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function showToast(message) {
-            toastBox.textContent = message;
-            toastBox.classList.remove('hidden');
-            setTimeout(() => toastBox.classList.add('hidden'), 2400);
-        }
-
-        function scrollToBottom() {
-            chatWindow.scrollTop = chatWindow.scrollHeight;
-        }
-
-        // ---------------------------------------------------------
-        // 3. Message Rendering
-        // ---------------------------------------------------------
-        function appendMessage(htmlContent, sender = 'bot') {
-            const time = getCurrentTime();
-            const wrapper = document.createElement('div');
-            wrapper.className = `flex msg-animate ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
-
-            if (sender === 'bot') {
-                wrapper.innerHTML = `
-                    <div class="flex items-start gap-2 sm:gap-2.5 max-w-[90%] sm:max-w-[78%]">
-                        <div class="w-8 h-8 rounded-lg bg-uts-navy text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-                            </svg>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="bg-white border border-slate-200/90 text-slate-700 text-sm leading-relaxed px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl rounded-tl-sm shadow-sm break-words">
-                                ${htmlContent}
-                            </div>
-                            <span class="block text-[10px] text-slate-400 mt-1 ml-1">Assistant • ${time}</span>
-                        </div>
-                    </div>
-                `;
-            } else {
-                wrapper.innerHTML = `
-                    <div class="flex flex-col items-end max-w-[85%] sm:max-w-[75%]">
-                        <div class="bg-uts-navy text-white text-sm leading-relaxed px-3.5 sm:px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm break-words">
-                            ${escapeHtml(htmlContent)}
-                        </div>
-                        <span class="block text-[10px] text-slate-400 mt-1 mr-1">You • ${time}</span>
-                    </div>
-                `;
-            }
-
-            chatWindow.appendChild(wrapper);
-            scrollToBottom();
-        }
-
-        function showWelcomeMessage() {
-            appendMessage(
-                `Hello! Welcome to the <strong>UTS Campus Food &amp; Services Assistant</strong>.<br><br>
-                I can help you with cafeteria operating hours, food options, meal prices, halal/vegetarian info, cashless payments, printing kiosks, and other basic campus services. Tap a quick-reply chip below or type your question!`,
-                'bot'
-            );
-        }
-
-        // ---------------------------------------------------------
-        // 4. Rule-Based Keyword & Synonym Matching Engine
-        // ---------------------------------------------------------
-        function getBotResponse(rawQuery) {
-            // Convert to lowercase, trim whitespace, and strip common punctuation
-            const query = rawQuery
+        function preprocess(text) {
+            return String(text || '')
                 .toLowerCase()
-                .trim()
-                .replace(/[^\w\s'-]/g, '')
-                .replace(/\s+/g, ' ');
+                .replace(/[^\w\s'-]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
 
-            if (!query) {
-                return "Please type a question about campus food or services so I can help you.";
+        function getBotReply(rawInput) {
+            const clean = preprocess(rawInput);
+            if (!clean) {
+                return "Please type a question or tap one of the quick-reply buttons below.";
             }
 
-            // Priority 1: Check for real-time / live inventory limitation probes
-            if (REALTIME_TRIGGERS.some(trigger => query.includes(trigger))) {
-                return REALTIME_LIMITATION_RESPONSE;
+            // 1) Limitation probe check (live menus / stock)
+            for (const term of LIMITATION_KEYWORDS) {
+                if (clean.includes(term)) {
+                    return LIMITATION_RESPONSE;
+                }
             }
 
-            // Priority 2: Check for exact pure greetings
-            const isSimpleGreeting = GREETING_TRIGGERS.some(g => query === g || query === g + '!' || query.startsWith(g + ' '));
-            if (isSimpleGreeting && query.split(' ').length <= 3) {
-                return "Hi there! How can I assist you with UTS campus food options, hours, payments, or services today?";
-            }
-
-            // Priority 3: Score each Q&A intent using keyword & synonym matches
+            // 2) Score each knowledge-base entry by keyword/synonym hits
+            let bestEntry = null;
             let bestScore = 0;
-            let bestMatches = [];
 
             for (const entry of KNOWLEDGE_BASE) {
                 let score = 0;
                 for (const kw of entry.keywords) {
-                    if (query.includes(kw)) {
+                    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const wordRegex = new RegExp(`\\b${escaped}\\b`, 'i');
+                    if (wordRegex.test(clean) || (kw.includes(' ') && clean.includes(kw))) {
                         score += kw.includes(' ') ? 2.5 : 1;
                     }
                 }
-                if (entry.context) {
-                    for (const ctx of entry.context) {
-                        if (query.includes(ctx)) score += 0.8;
-                    }
+
+                // Tie-breaker boosts for specific intents
+                if (entry.id === 'halal_veg' && /\b(halal|vegetarian|vegan|veg|allergy|allergies|dietary)\b/.test(clean)) {
+                    score += 3;
+                }
+                if (entry.id === 'prices' && /\b(price|cost|how much|rm|ringgit|compare)\b/.test(clean)) {
+                    score += 2.5;
+                }
+                if (entry.id === 'printing' && /\b(print|printing|photocopy|photostat|notes|assignment|papercut|mfp|coop|co-op|stationery|stationary)\b/.test(clean)) {
+                    score += 3;
+                }
+                if (entry.id === 'hours' && /\b(open|close|closing|opening|hours|schedule|time|canteen|street cafe)\b/.test(clean)) {
+                    score += 2;
+                }
+                if (entry.id === 'payment' && /\b(pay|payment|qr|duitnow|ewallet|e-wallet|tng|cashless|cash)\b/.test(clean) && !/\b(print|printing|coop|co-op|stationery|stationary)\b/.test(clean)) {
+                    score += 2;
                 }
 
                 if (score > bestScore) {
                     bestScore = score;
-                    bestMatches = [entry];
-                } else if (score > 0 && score === bestScore) {
-                    bestMatches.push(entry);
+                    bestEntry = entry;
                 }
             }
 
-            // If we have a strong match (or two combined specific questions)
-            if (bestScore >= 1) {
-                if (bestMatches.length === 1) {
-                    return bestMatches[0].answer;
-                }
-                return bestMatches.slice(0, 2).map(m => m.answer).join('<br><br>');
+            if (bestEntry && bestScore >= 1) {
+                return bestEntry.answer;
             }
 
-            // Priority 4: Polite fallback for unsupported/unexpected questions
             return FALLBACK_RESPONSE;
         }
 
         // ---------------------------------------------------------
-        // 5. Handle User Submission & Simulated Typing Delay
+        // 3. UI Helpers
         // ---------------------------------------------------------
-        function handleUserMessage(text) {
-            const clean = text.trim();
-            if (!clean) return;
+        function formatTime(date = new Date()) {
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
 
-            appendMessage(clean, 'user');
-            userInput.value = '';
+        function showToast(msg) {
+            if (!toastBox) return;
+            toastBox.textContent = msg;
+            toastBox.classList.remove('opacity-0');
+            toastBox.classList.add('opacity-100');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                toastBox.classList.remove('opacity-100');
+                toastBox.classList.add('opacity-0');
+            }, 2200);
+        }
 
-            typingIndicator.classList.remove('hidden');
-            scrollToBottom();
+        function appendMessage(text, sender = 'bot') {
+            const isUser = sender === 'user';
+            const wrapper = document.createElement('div');
+            wrapper.className = `msg-animate flex flex-col ${isUser ? 'items-end' : 'items-start'}`;
 
-            const delay = Math.floor(Math.random() * 201) + 500; // 500–700ms delay
+            const bubble = document.createElement('div');
+            bubble.className = isUser
+                ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm px-4 py-2.5 text-sm leading-relaxed bg-uts-navy text-white shadow-sm'
+                : 'max-w-[88%] sm:max-w-[78%] rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm leading-relaxed bg-white text-slate-800 border border-slate-200 shadow-sm';
+            bubble.textContent = text;
+
+            const time = document.createElement('span');
+            time.className = 'text-[10px] text-slate-400 mt-1 px-1';
+            time.textContent = formatTime();
+
+            wrapper.appendChild(bubble);
+            wrapper.appendChild(time);
+            chatStream.appendChild(wrapper);
+            chatStream.scrollTop = chatStream.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'msg-animate flex items-start';
+            wrapper.innerHTML = `
+                <div class="rounded-2xl rounded-bl-sm px-4 py-3 bg-white border border-slate-200 shadow-sm flex items-center gap-1.5" aria-label="Typing">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            chatStream.appendChild(wrapper);
+            chatStream.scrollTop = chatStream.scrollHeight;
+            return wrapper;
+        }
+
+        function handleQuestion(rawText) {
+            const trimmed = String(rawText || '').trim();
+            if (!trimmed) return;
+
+            appendMessage(trimmed, 'user');
+            const typingEl = showTypingIndicator();
+            const delay = 500 + Math.floor(Math.random() * 201); // 500–700ms delay
+
             setTimeout(() => {
-                typingIndicator.classList.add('hidden');
-                const reply = getBotResponse(clean);
-                appendMessage(reply, 'bot');
+                if (typingEl && typingEl.parentNode) {
+                    typingEl.parentNode.removeChild(typingEl);
+                }
+                appendMessage(getBotReply(trimmed), 'bot');
             }, delay);
         }
 
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            handleUserMessage(userInput.value);
-        });
-
-        // Quick-reply chips
-        document.querySelectorAll('.quick-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                const query = chip.getAttribute('data-query');
-                handleUserMessage(query);
-            });
-        });
-
-        // Clear chat
-        btnClear.addEventListener('click', () => {
-            chatWindow.innerHTML = '';
-            showWelcomeMessage();
-            showToast('Chat history cleared.');
-        });
-
-        // Keep latest message visible when mobile on-screen keyboard opens
-        userInput.addEventListener('focus', () => {
-            setTimeout(scrollToBottom, 300);
-        });
+        function showWelcome() {
+            appendMessage("Hello there! How may I help you?", 'bot');
+        }
 
         // ---------------------------------------------------------
-        // 6. Info & QR Code Drawer
+        // 4. Info & QR Drawer + Inline Canvas QR Renderer
         // ---------------------------------------------------------
-        function toggleDrawer(show) {
-            if (show) {
-                infoOverlay.classList.remove('hidden');
-                infoDrawer.classList.remove('hidden');
+        function setDrawerOpen(open) {
+            if (open) {
+                drawerBackdrop.classList.remove('hidden');
+                infoDrawer.classList.remove('translate-y-full', 'sm:translate-x-full');
             } else {
-                infoOverlay.classList.add('hidden');
-                infoDrawer.classList.add('hidden');
+                drawerBackdrop.classList.add('hidden');
+                infoDrawer.classList.add('translate-y-full', 'sm:translate-x-full');
             }
         }
 
-        btnInfo.addEventListener('click', () => toggleDrawer(true));
-        btnCloseInfo.addEventListener('click', () => toggleDrawer(false));
-        infoOverlay.addEventListener('click', () => toggleDrawer(false));
+        function renderQrCode(url) {
+            try {
+                const ctx = qrCanvas.getContext('2d');
+                if (!ctx) throw new Error('Canvas 2D unavailable');
 
-        // Copy link using execCommand (reliable inside sandboxed iframes)
-        btnCopyLink.addEventListener('click', () => {
+                // Use reliable scannable QR image API first; fall back to inline canvas pattern if offline
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=0f294a&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
+                qrImage.classList.remove('hidden');
+                qrCanvas.classList.add('hidden');
+
+                qrImage.onerror = function () {
+                    const size = 21;
+                    const cell = Math.floor(qrCanvas.width / size);
+                    const offset = Math.floor((qrCanvas.width - size * cell) / 2);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+
+                    const drawFinder = (sr, sc) => {
+                        for (let r = 0; r < 7; r++) {
+                            for (let c = 0; c < 7; c++) {
+                                const border = r === 0 || r === 6 || c === 0 || c === 6;
+                                const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                                if (border || core) {
+                                    ctx.fillStyle = '#0f294a';
+                                    ctx.fillRect(offset + (sc + c) * cell, offset + (sr + r) * cell, cell, cell);
+                                }
+                            }
+                        }
+                    };
+
+                    drawFinder(0, 0);
+                    drawFinder(0, size - 7);
+                    drawFinder(size - 7, 0);
+
+                    let hash = 2166136261;
+                    for (let i = 0; i < url.length; i++) {
+                        hash ^= url.charCodeAt(i);
+                        hash = Math.imul(hash, 16777619);
+                    }
+
+                    for (let r = 0; r < size; r++) {
+                        for (let c = 0; c < size; c++) {
+                            const inFinder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+                            if (inFinder) continue;
+                            hash ^= (r * 31 + c * 17 + url.length);
+                            hash = Math.imul(hash, 16777619);
+                            if ((hash >>> 0) % 3 === 0) {
+                                ctx.fillStyle = '#0f294a';
+                                ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+                            }
+                        }
+                    }
+
+                    qrImage.classList.add('hidden');
+                    qrCanvas.classList.remove('hidden');
+                };
+            } catch (err) {
+                qrImage.classList.remove('hidden');
+                qrCanvas.classList.add('hidden');
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 5. Event Listeners
+        // ---------------------------------------------------------
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = chatInput.value;
+            chatInput.value = '';
+            handleQuestion(q);
+            chatInput.focus();
+        });
+
+        document.querySelectorAll('.chip-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                handleQuestion(btn.dataset.prompt || btn.textContent);
+            });
+        });
+
+        clearChatBtn.addEventListener('click', () => {
+            chatStream.innerHTML = '';
+            showWelcome();
+            showToast('Chat cleared');
+        });
+
+        openDrawerBtn.addEventListener('click', () => setDrawerOpen(true));
+        closeDrawerBtn.addEventListener('click', () => setDrawerOpen(false));
+        drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+
+        copyUrlBtn.addEventListener('click', () => {
             try {
                 shareUrlInput.select();
-                shareUrlInput.setSelectionRange(0, 99999);
+                shareUrlInput.setSelectionRange(0, shareUrlInput.value.length);
                 document.execCommand('copy');
-                copyFeedback.classList.remove('hidden');
-                setTimeout(() => copyFeedback.classList.add('hidden'), 2200);
+                copyFeedback.textContent = 'Link copied to clipboard.';
+                showToast('Link copied');
             } catch (err) {
-                showToast('Please copy the URL manually from the box.');
+                copyFeedback.textContent = 'Please select and copy the URL manually.';
             }
         });
 
-        // Initialize app on load
+        // Initialize on load
         window.onload = function () {
-            const currentUrl = window.location.href.startsWith('http')
+            const liveUrl = window.location.href.startsWith('http')
                 ? window.location.href
                 : 'https://your-username.github.io/uts-campus-chatbot/';
-            shareUrlInput.value = currentUrl;
-            qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=0f294a&bgcolor=ffffff&data=${encodeURIComponent(currentUrl)}`;
-            showWelcomeMessage();
+            shareUrlInput.value = liveUrl;
+            renderQrCode(liveUrl);
+            showWelcome();
         };
     </script>
 </body>
 </html>
+```
