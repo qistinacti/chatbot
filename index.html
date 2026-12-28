@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>UTS Campus Food & Services Assistant</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -32,9 +32,29 @@
         }
     </script>
     <style>
+        /* Dynamic viewport height with fallback for mobile browsers */
+        html, body {
+            height: 100vh;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Safe-area padding utilities for notched phones */
+        .safe-top {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
         /* Smooth custom scrollbar for chat window */
+        .chat-scroll {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
         .chat-scroll::-webkit-scrollbar {
-            width: 6px;
+            width: 5px;
         }
         .chat-scroll::-webkit-scrollbar-track {
             background: transparent;
@@ -46,13 +66,14 @@
         .chat-scroll::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        /* Hide scrollbar on horizontal quick-reply chips for mobile */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
+        /* Horizontally scrollable quick-reply chips with hidden scrollbar */
+        .chips-scroll {
+            -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .chips-scroll::-webkit-scrollbar {
+            display: none;
         }
         /* Typing indicator bounce animation */
         @keyframes typingBounce {
@@ -74,48 +95,46 @@
         }
     </style>
 </head>
-<body class="bg-uts-slateBg text-slate-800 font-sans antialiased h-screen flex flex-col items-center justify-center p-0 sm:p-4 md:p-6">
+<body class="bg-uts-slateBg text-slate-800 font-sans antialiased flex flex-col items-center justify-center p-0 sm:p-4 md:p-6">
 
-    <!-- Main App Container -->
-    <div class="w-full max-w-3xl h-full sm:h-[90vh] sm:max-h-[820px] bg-white sm:rounded-2xl shadow-xl border border-slate-200/80 flex flex-col overflow-hidden relative">
+    <!-- Main App Container: Edge-to-edge on mobile, elevated centered card on tablet/desktop -->
+    <div class="w-full max-w-3xl h-full sm:h-[92dvh] sm:max-h-[840px] bg-white sm:rounded-2xl sm:shadow-xl sm:border sm:border-slate-200/80 flex flex-col overflow-hidden relative">
 
         <!-- Header -->
-        <header class="bg-uts-navy text-white px-4 py-3.5 sm:px-6 flex items-center justify-between shadow-md z-20 shrink-0">
-            <div class="flex items-center gap-3">
+        <header class="bg-uts-navy text-white px-3.5 sm:px-6 pb-3 safe-top flex items-center justify-between shadow-md z-20 shrink-0 gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <!-- University Bot Avatar Icon -->
                 <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 10.5v5.5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5.5" />
                         <circle cx="19" cy="14" r="1" fill="currentColor" />
                     </svg>
                 </div>
-                <div>
-                    <h1 class="font-semibold text-sm sm:text-base leading-tight tracking-tight">UTS Campus Food &amp; Services Assistant</h1>
+                <div class="min-w-0">
+                    <h1 class="font-semibold text-sm sm:text-base leading-tight tracking-tight truncate">UTS Food &amp; Services Bot</h1>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="relative flex h-2 w-2">
+                        <span class="relative flex h-2 w-2 shrink-0">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
                         </span>
-                        <span class="text-[11px] sm:text-xs text-slate-200 font-medium">Online • MTM 3453 Project</span>
+                        <span class="text-[11px] sm:text-xs text-slate-200 font-medium truncate">Online • MTM 3453 Project</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Header Action Buttons -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <!-- Info / QR Drawer Toggle -->
-                <button id="btnInfo" type="button" title="Bot Info & QR Code"
-                    class="p-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 transition text-white flex items-center gap-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-white/40">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <!-- Header Action Buttons (minimum 44x44px touch target) -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnInfo" type="button" title="Bot Info & QR Code" aria-label="Bot Info and QR Code"
+                    class="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 transition text-white flex items-center justify-center gap-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-white/40">
+                    <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span class="hidden sm:inline">Info &amp; QR</span>
                 </button>
-                <!-- Clear Chat Button -->
-                <button id="btnClear" type="button" title="Clear Chat History"
-                    class="p-2 rounded-lg bg-white/10 hover:bg-rose-500/80 active:bg-rose-600 transition text-white flex items-center gap-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-white/40">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button id="btnClear" type="button" title="Clear Chat History" aria-label="Clear Chat History"
+                    class="min-w-[44px] min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-white/10 hover:bg-rose-500/80 active:bg-rose-600 transition text-white flex items-center justify-center gap-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-white/40">
+                    <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                     <span class="hidden sm:inline">Clear</span>
@@ -124,12 +143,12 @@
         </header>
 
         <!-- Chat Messages Area -->
-        <main id="chatWindow" class="flex-1 overflow-y-auto chat-scroll p-4 sm:p-6 space-y-4 bg-slate-50/70">
+        <main id="chatWindow" class="flex-1 overflow-y-auto chat-scroll p-3.5 sm:p-6 space-y-4 bg-slate-50/70">
             <!-- Messages are injected here dynamically via JavaScript -->
         </main>
 
         <!-- Typing Indicator (Hidden by default) -->
-        <div id="typingIndicator" class="hidden px-4 sm:px-6 pb-2 bg-slate-50/70">
+        <div id="typingIndicator" class="hidden px-3.5 sm:px-6 pb-2 bg-slate-50/70 shrink-0">
             <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-sm">
                 <div class="flex items-center gap-1">
                     <span class="w-2 h-2 bg-uts-navy/60 rounded-full typing-dot"></span>
@@ -141,51 +160,52 @@
         </div>
 
         <!-- Quick-Reply Suggestion Chips -->
-        <div class="bg-white border-t border-slate-200/80 px-3 sm:px-5 pt-2.5 pb-1.5 shrink-0">
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="chipContainer">
+        <div class="bg-white border-t border-slate-200/80 px-3 sm:px-5 pt-2 pb-1 shrink-0">
+            <div class="flex items-center gap-2 overflow-x-auto chips-scroll pb-1" id="chipContainer">
                 <button type="button" data-query="What are the cafeteria operating hours?"
-                    class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white text-slate-700 border border-slate-200 transition active:scale-95">
+                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
                     Cafeteria Hours
                 </button>
                 <button type="button" data-query="What food options are available on campus?"
-                    class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white text-slate-700 border border-slate-200 transition active:scale-95">
+                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
                     Food Options
                 </button>
                 <button type="button" data-query="How much does a typical meal cost?"
-                    class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white text-slate-700 border border-slate-200 transition active:scale-95">
+                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
                     Meal Prices
                 </button>
                 <button type="button" data-query="What payment methods are accepted?"
-                    class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white text-slate-700 border border-slate-200 transition active:scale-95">
+                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
                     Payment Methods
                 </button>
                 <button type="button" data-query="Where can I print or photocopy my notes?"
-                    class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white text-slate-700 border border-slate-200 transition active:scale-95">
+                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
                     Printing Services
                 </button>
                 <button type="button" data-query="Are halal or vegetarian options available?"
-                    class="quick-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white text-slate-700 border border-slate-200 transition active:scale-95">
+                    class="quick-chip shrink-0 min-h-[40px] sm:min-h-[36px] px-3.5 py-2 rounded-full text-xs font-medium bg-slate-100 hover:bg-uts-navy hover:text-white active:bg-uts-navy active:text-white text-slate-700 border border-slate-200 transition active:scale-95">
                     Halal/Vegetarian
                 </button>
             </div>
         </div>
 
-        <!-- Message Input Bar -->
-        <footer class="bg-white px-3 sm:px-5 pb-3.5 pt-1.5 shrink-0">
-            <form id="chatForm" class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 focus-within:border-uts-navy focus-within:ring-2 focus-within:ring-uts-navy/15 transition">
+        <!-- Message Input Bar (safe-bottom for notched phones, text-base/16px prevents iOS zoom) -->
+        <footer class="bg-white px-3 sm:px-5 pt-1.5 safe-bottom shrink-0">
+            <form id="chatForm" class="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-2xl px-3 py-1.5 focus-within:border-uts-navy focus-within:ring-2 focus-within:ring-uts-navy/15 transition">
                 <input
                     id="userInput"
                     type="text"
                     autocomplete="off"
-                    placeholder="Ask about campus food, hours, payments, or services..."
-                    class="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 py-2 focus:outline-none"
+                    enterkeyhint="send"
+                    placeholder="Ask about food, hours, payments..."
+                    class="flex-1 bg-transparent text-base text-slate-800 placeholder:text-slate-400 py-2 focus:outline-none min-w-0"
                 />
                 <button
                     id="btnSend"
                     type="submit"
                     aria-label="Send message"
-                    class="bg-uts-navy hover:bg-uts-navyLight active:bg-uts-navyDark text-white rounded-lg p-2.5 transition shrink-0 focus:outline-none focus:ring-2 focus:ring-uts-navy/40 disabled:opacity-50">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    class="min-w-[44px] min-h-[44px] bg-uts-navy hover:bg-uts-navyLight active:bg-uts-navyDark text-white rounded-xl flex items-center justify-center transition shrink-0 focus:outline-none focus:ring-2 focus:ring-uts-navy/40 disabled:opacity-50">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
                 </button>
@@ -195,18 +215,25 @@
             </p>
         </footer>
 
-        <!-- Subtle Slide-Over Info & QR Code Drawer -->
-        <div id="infoOverlay" class="hidden absolute inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 transition-opacity"></div>
-        <aside id="infoDrawer" class="hidden absolute top-0 right-0 h-full w-full max-w-sm bg-white shadow-2xl z-40 flex flex-col border-l border-slate-200">
-            <div class="bg-uts-navy text-white px-5 py-4 flex items-center justify-between">
-                <h2 class="font-semibold text-sm">Project Info &amp; QR Share Guide</h2>
-                <button id="btnCloseInfo" type="button" class="p-1.5 rounded-lg hover:bg-white/15 transition">
+        <!-- Info & QR Code Overlay -->
+        <div id="infoOverlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[1px] z-30 transition-opacity"></div>
+
+        <!-- Responsive Info & QR Drawer: Bottom sheet on mobile (<640px), right side panel on tablet/desktop -->
+        <aside id="infoDrawer" class="hidden absolute inset-x-0 bottom-0 sm:inset-x-auto sm:top-0 sm:right-0 sm:h-full w-full sm:max-w-sm max-h-[88dvh] sm:max-h-full bg-white rounded-t-2xl sm:rounded-none shadow-2xl z-40 flex flex-col border-t sm:border-t-0 sm:border-l border-slate-200 overflow-hidden">
+            <!-- Mobile drag handle visual -->
+            <div class="sm:hidden bg-uts-navy pt-2.5 flex justify-center shrink-0">
+                <span class="w-10 h-1 rounded-full bg-white/30"></span>
+            </div>
+            <div class="bg-uts-navy text-white px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between shrink-0">
+                <h2 class="font-semibold text-sm sm:text-base">Project Info &amp; QR Share Guide</h2>
+                <button id="btnCloseInfo" type="button" aria-label="Close drawer"
+                    class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/15 active:bg-white/25 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
-            <div class="p-5 overflow-y-auto space-y-5 text-sm text-slate-600 flex-1">
+            <div class="p-4 sm:p-5 overflow-y-auto chat-scroll space-y-4 text-sm text-slate-600 flex-1 safe-bottom">
                 <!-- Tech Stack -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
                     <h3 class="font-semibold text-uts-navy text-xs uppercase tracking-wider mb-2">Technology Stack</h3>
@@ -228,11 +255,11 @@
                              onerror="this.src='https://placehold.co/160x160/0f294a/ffffff?text=QR+Code'"
                              class="w-36 h-36 rounded-lg object-contain mx-auto" />
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <input id="shareUrlInput" type="text" readonly
-                               class="flex-1 text-xs bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none" />
+                               class="flex-1 text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-700 focus:outline-none min-w-0" />
                         <button id="btnCopyLink" type="button"
-                                class="px-3 py-2 bg-uts-navy hover:bg-uts-navyLight text-white text-xs font-medium rounded-lg transition shrink-0">
+                                class="min-h-[44px] sm:min-h-[40px] px-4 py-2 bg-uts-navy hover:bg-uts-navyLight active:bg-uts-navyDark text-white text-xs font-medium rounded-xl transition shrink-0">
                             Copy Link
                         </button>
                     </div>
@@ -253,7 +280,7 @@
         </aside>
 
         <!-- Custom Message Toast (No alert() used) -->
-        <div id="toastBox" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-uts-navy text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 transition">
+        <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-uts-navy text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 transition whitespace-nowrap">
             Chat cleared.
         </div>
     </div>
@@ -389,14 +416,14 @@
 
             if (sender === 'bot') {
                 wrapper.innerHTML = `
-                    <div class="flex items-start gap-2.5 max-w-[88%] sm:max-w-[78%]">
+                    <div class="flex items-start gap-2 sm:gap-2.5 max-w-[90%] sm:max-w-[78%]">
                         <div class="w-8 h-8 rounded-lg bg-uts-navy text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                             </svg>
                         </div>
-                        <div>
-                            <div class="bg-white border border-slate-200/90 text-slate-700 text-sm leading-relaxed px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm">
+                        <div class="min-w-0">
+                            <div class="bg-white border border-slate-200/90 text-slate-700 text-sm leading-relaxed px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-2xl rounded-tl-sm shadow-sm break-words">
                                 ${htmlContent}
                             </div>
                             <span class="block text-[10px] text-slate-400 mt-1 ml-1">Assistant • ${time}</span>
@@ -406,7 +433,7 @@
             } else {
                 wrapper.innerHTML = `
                     <div class="flex flex-col items-end max-w-[85%] sm:max-w-[75%]">
-                        <div class="bg-uts-navy text-white text-sm leading-relaxed px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm">
+                        <div class="bg-uts-navy text-white text-sm leading-relaxed px-3.5 sm:px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm break-words">
                             ${escapeHtml(htmlContent)}
                         </div>
                         <span class="block text-[10px] text-slate-400 mt-1 mr-1">You • ${time}</span>
@@ -455,7 +482,6 @@
                 let score = 0;
                 for (const kw of entry.keywords) {
                     if (query.includes(kw)) {
-                        // Slightly reward multi-word / longer keyword matches
                         score += kw.includes(' ') ? 2.5 : 1;
                     }
                 }
@@ -478,9 +504,7 @@
                 if (bestMatches.length === 1) {
                     return bestMatches[0].answer;
                 }
-                // Handle compound questions gracefully (e.g., halal + vegetarian + meal price)
-                const combined = bestMatches.slice(0, 2).map(m => m.answer).join('<br><br>');
-                return combined;
+                return bestMatches.slice(0, 2).map(m => m.answer).join('<br><br>');
             }
 
             // Priority 4: Polite fallback for unsupported/unexpected questions
@@ -497,7 +521,6 @@
             appendMessage(clean, 'user');
             userInput.value = '';
 
-            // Show typing indicator
             typingIndicator.classList.remove('hidden');
             scrollToBottom();
 
@@ -527,6 +550,11 @@
             chatWindow.innerHTML = '';
             showWelcomeMessage();
             showToast('Chat history cleared.');
+        });
+
+        // Keep latest message visible when mobile on-screen keyboard opens
+        userInput.addEventListener('focus', () => {
+            setTimeout(scrollToBottom, 300);
         });
 
         // ---------------------------------------------------------
