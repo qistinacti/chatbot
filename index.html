@@ -289,6 +289,11 @@
                 answer: "Common services include the Academic Resources Centre (ARC), the UTS Co-op Shop (stationery and printing services), the UTS Student Portal (including OCULUS and timetables), Sarawak Pay / online banking payments, the Finance Department counter, Wi-Fi access, student lounge areas, and IT support via UTS SOLVEDESK (icthelpdesk@uts.edu.my or 084-367345/346/687/677)."
             },
             {
+                id: 'coop_location',
+                keywords: ['where is coop', 'where is the coop', 'coop location', 'where is co-op shop', 'coop shop location', 'location of coop', 'where is uts coop', 'where is the co-op', 'co-op location'],
+                answer: "The UTS Co-op Shop is located inside the UTS campus in Sibu, right beside the UTS Street Cafe. Students can easily find it by locating the UTS Street Cafe, as the Co-op Shop is situated next to it."
+            },
+            {
                 id: 'printing',
                 keywords: ['print', 'printing', 'photocopy', 'photostat', 'notes', 'assignment', 'papercut', 'mfp', 'arc', 'library', 'top up', 'topup', 'coop', 'co-op', 'shop', 'stationery', 'stationary'],
                 answer: "You can use the computers on the ground floor of the Academic Resources Centre (ARC) and the PaperCut/MFP printing facilities (printing credit can be topped up at the library, Mon–Fri, 9:00 AM–4:00 PM). Alternatively, the UTS Co-op Shop also offers printing services and sells stationery, accepting cash, QR code, and Touch 'n Go (TNG) eWallet."
@@ -359,6 +364,9 @@
                 }
                 if (entry.id === 'printing' && /\b(print|printing|photocopy|photostat|notes|assignment|papercut|mfp|coop|co-op|stationery|stationary)\b/.test(clean)) {
                     score += 3;
+                }
+                if (entry.id === 'coop_location' && /\b(where|location|located|beside|next to)\b/.test(clean) && /\b(coop|co-op|co-op shop)\b/.test(clean)) {
+                    score += 5;
                 }
                 if (entry.id === 'hours' && /\b(open|close|closing|opening|hours|schedule|time|canteen|street cafe)\b/.test(clean)) {
                     score += 2;
