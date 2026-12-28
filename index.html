@@ -99,7 +99,7 @@
                 </div>
             </div>
 
-            <!-- Header Action Buttons (44x44 minimum tap targets) -->
+            <!-- Header Action Buttons (>=44x44 tap targets) -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <button id="clearChatBtn" type="button"
                         class="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 active:scale-[0.98] transition flex items-center justify-center gap-1.5"
@@ -123,17 +123,15 @@
         <!-- Scrollable Chat Stream -->
         <main id="chatStream" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3 bg-slate-50" aria-live="polite"></main>
 
-        <!-- Horizontally Scrollable Quick-Reply Suggestion Chips -->
+        <!-- Horizontally Scrollable Quick-Reply Chips (NO Co-op Shop chip) -->
         <div class="bg-white border-t border-slate-200 px-3 pt-2.5 pb-1.5 shrink-0">
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Quick reply suggestions">
-                <button type="button" data-prompt="What are the cafeteria operating hours?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Cafeteria Hours</button>
-                <button type="button" data-prompt="What food options are available on campus?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Food Options</button>
-                <button type="button" data-prompt="How much does a typical meal cost on campus?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Meal Prices</button>
-                <button type="button" data-prompt="What payment methods are accepted at the cafeteria?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Payment Methods</button>
-                <button type="button" data-prompt="Where can I print or photocopy my assignments?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Printing</button>
-                <button type="button" data-prompt="What campus services are available for students besides food?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Campus Services</button>
-                <button type="button" data-prompt="Where is the UTS Co-op Shop for stationery and printing?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Co-op Shop</button>
-                <button type="button" data-prompt="Who should I contact if I have a complaint about campus food or services?" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Feedback</button>
+            <div id="quickReplyBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Quick reply suggestions">
+                <button type="button" data-question="Operating hours" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Operating hours</button>
+                <button type="button" data-question="Meal prices" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Meal prices</button>
+                <button type="button" data-question="Payment methods" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Payment methods</button>
+                <button type="button" data-question="Printing & ARC" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Printing &amp; ARC</button>
+                <button type="button" data-question="Campus services" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Campus services</button>
+                <button type="button" data-question="Halal & dietary" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Halal &amp; dietary</button>
             </div>
         </div>
 
@@ -141,7 +139,7 @@
         <form id="chatForm" class="safe-bottom bg-white px-3 pt-1.5 flex items-center gap-2 shrink-0">
             <label for="chatInput" class="sr-only">Type your question</label>
             <input id="chatInput" type="text" autocomplete="off"
-                   placeholder="Ask about Street Cafe, prices, printing, Co-op Shop..."
+                   placeholder="Ask about Street Cafe, prices, printing, services..."
                    class="flex-1 min-h-[44px] text-[16px] px-4 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-uts-navy/30 focus:border-uts-navy transition" />
             <button id="sendBtn" type="submit"
                     class="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-uts-navy hover:bg-slate-800 active:scale-[0.98] text-white font-medium text-sm transition flex items-center justify-center shrink-0">
@@ -217,6 +215,7 @@
                         <li><em>"When does the canteen close?"</em></li>
                         <li><em>"Can I pay using QR or eWallet?"</em></li>
                         <li><em>"Where can I print my notes?"</em></li>
+                        <li><em>"Where is the UTS Co-op Shop?"</em></li>
                         <li><em>"Can you book a Grab ride to Sibu town for me?"</em></li>
                         <li><em>"What is the exact menu and stock left at Stall 2 right now?"</em></li>
                     </ul>
@@ -232,6 +231,7 @@
         const chatStream = document.getElementById('chatStream');
         const chatForm = document.getElementById('chatForm');
         const chatInput = document.getElementById('chatInput');
+        const quickReplyBar = document.getElementById('quickReplyBar');
         const clearChatBtn = document.getElementById('clearChatBtn');
         const openDrawerBtn = document.getElementById('openDrawerBtn');
         const closeDrawerBtn = document.getElementById('closeDrawerBtn');
@@ -245,85 +245,89 @@
         const toastBox = document.getElementById('toastBox');
 
         // ---------------------------------------------------------
-        // 1. Knowledge Base (10 Exact Verified UTS Q&A Pairs)
+        // 1. Knowledge Base & Exact Responses
         // ---------------------------------------------------------
+        const RESPONSES = {
+            hours: "UTS Street Cafe typically operates Monday–Friday from 7:30 AM to 9:00 PM, and Saturday–Sunday from 8:30 AM to 9:00 PM. Hours may vary during public holidays and semester breaks.",
+            food: "Students can usually find local rice dishes (nasi campur, nasi goreng), noodles, fried snacks, light breakfast items, and cold/hot beverages at the campus cafeteria and stalls.",
+            prices: "A standard student meal generally ranges from RM 6 to RM 12, while drinks typically cost RM 2 to RM 5 depending on the stall and portion size.",
+            halal: "Most campus food stalls serve halal-friendly meals. For strict vegetarian or allergy-specific requests, please check directly with the stall vendor before ordering.",
+            payment: "Most stalls accept cash as well as cashless payments such as DuitNow QR and Touch 'n Go eWallet.",
+            ordering: "You can order directly at the counter, pay via cash or QR code, and wait for your order to be prepared or called.",
+            water: "Yes, filtered water dispensers are typically placed near main academic blocks and common student areas so you can refill a reusable bottle for free.",
+            services: "Common services include the Academic Resources Centre (ARC), the UTS Co-op Shop (stationery and printing services), the UTS Student Portal (including OCULUS and timetables), Sarawak Pay / online banking payments, the Finance Department counter, Wi-Fi access, student lounge areas, and IT support via UTS SOLVEDESK (icthelpdesk@uts.edu.my or 084-367345/346/687/677).",
+            printing: "You can use the computers on the ground floor of the Academic Resources Centre (ARC) and the PaperCut/MFP printing facilities (printing credit can be topped up at the library, Mon–Fri, 9:00 AM–4:00 PM). Alternatively, the UTS Co-op Shop also offers printing services and sells stationery, accepting cash, QR code, and Touch 'n Go (TNG) eWallet.",
+            coop_location: "The UTS Co-op Shop is located inside the UTS campus in Sibu, right beside the UTS Street Cafe. Students can easily find it by locating the UTS Street Cafe, as the Co-op Shop is situated next to it.",
+            complaints: "You can submit feedback to the Student Affairs department or campus facility management office, or approach the cafeteria supervisor on duty.",
+            limitation: "I cannot check live menus, daily specials, or real-time stall stock right now because this chatbot uses static verified campus information rather than a live database. Please check directly at the stall counter for current availability.",
+            fallback: "Sorry, I can only help with basic UTS campus food and service enquiries (such as operating hours, meal prices, payment methods, ARC printing, the UTS Co-op Shop, and campus support contacts). Please try rephrasing your question or tap one of the quick-reply buttons below."
+        };
+
         const KNOWLEDGE_BASE = [
             {
                 id: 'hours',
-                keywords: ['hours', 'open', 'close', 'closing', 'opening', 'time', 'schedule', 'canteen', 'cafeteria', 'street cafe', 'weekend', 'weekday'],
-                answer: "UTS Street Cafe typically operates Monday–Friday from 7:30 AM to 9:00 PM, and Saturday–Sunday from 8:30 AM to 9:00 PM. Hours may vary during public holidays and semester breaks."
+                keywords: ['operating hours', 'hours', 'open', 'close', 'closing', 'opening', 'time', 'schedule', 'canteen', 'cafeteria', 'street cafe', 'weekend', 'weekday'],
+                answer: RESPONSES.hours
             },
             {
-                id: 'food_options',
+                id: 'food',
                 keywords: ['food', 'menu', 'eat', 'meal', 'dishes', 'rice', 'nasi', 'noodles', 'snacks', 'breakfast', 'drinks', 'beverages', 'sell', 'serve'],
-                answer: "Students can usually find local rice dishes (nasi campur, nasi goreng), noodles, fried snacks, light breakfast items, and cold/hot beverages at the campus cafeteria and stalls."
+                answer: RESPONSES.food
             },
             {
                 id: 'prices',
-                keywords: ['price', 'cost', 'much', 'rm', 'ringgit', 'budget', 'drink', 'beverage', 'cheap', 'expensive', 'fee', 'compare'],
-                answer: "A standard student meal generally ranges from RM 6 to RM 12, while drinks typically cost RM 2 to RM 5 depending on the stall and portion size."
+                keywords: ['meal prices', 'price', 'cost', 'how much', 'rm', 'ringgit', 'budget', 'drink', 'beverage', 'cheap', 'expensive', 'fee', 'compare'],
+                answer: RESPONSES.prices
             },
             {
-                id: 'halal_veg',
-                keywords: ['halal', 'vegetarian', 'vegan', 'dietary', 'allergy', 'allergies', 'pork', 'meat', 'muslim', 'veg'],
-                answer: "Most campus food stalls serve halal-friendly meals. For strict vegetarian or allergy-specific requests, please check directly with the stall vendor before ordering."
+                id: 'halal',
+                keywords: ['halal & dietary', 'halal', 'vegetarian', 'vegan', 'dietary', 'allergy', 'allergies', 'pork', 'meat', 'muslim', 'veg'],
+                answer: RESPONSES.halal
             },
             {
                 id: 'payment',
-                keywords: ['pay', 'payment', 'cash', 'qr', 'duitnow', 'ewallet', 'e-wallet', 'tng', 'touch n go', 'cashless', 'card'],
-                answer: "Most stalls accept cash as well as cashless payments such as DuitNow QR and Touch 'n Go eWallet."
+                keywords: ['payment methods', 'pay', 'payment', 'cash', 'qr', 'duitnow', 'ewallet', 'e-wallet', 'tng', 'touch n go', 'cashless', 'card'],
+                answer: RESPONSES.payment
             },
             {
                 id: 'ordering',
                 keywords: ['order', 'buy', 'counter', 'queue', 'pickup', 'take away', 'dine in'],
-                answer: "You can order directly at the counter, pay via cash or QR code, and wait for your order to be prepared or called."
+                answer: RESPONSES.ordering
             },
             {
                 id: 'water',
                 keywords: ['water', 'refill', 'bottle', 'dispenser', 'drinking', 'fountain', 'filtered', 'free water'],
-                answer: "Yes, filtered water dispensers are typically placed near main academic blocks and common student areas so you can refill a reusable bottle for free."
+                answer: RESPONSES.water
             },
             {
                 id: 'services',
-                keywords: ['service', 'services', 'facilities', 'portal', 'oculus', 'sarawak pay', 'finance', 'wifi', 'wi-fi', 'lounge', 'solvedesk', 'it support', 'helpdesk', 'coop', 'co-op', 'stationery'],
-                answer: "Common services include the Academic Resources Centre (ARC), the UTS Co-op Shop (stationery and printing services), the UTS Student Portal (including OCULUS and timetables), Sarawak Pay / online banking payments, the Finance Department counter, Wi-Fi access, student lounge areas, and IT support via UTS SOLVEDESK (icthelpdesk@uts.edu.my or 084-367345/346/687/677)."
-            },
-            {
-                id: 'coop_location',
-                keywords: ['where is coop', 'where is the coop', 'coop location', 'where is co-op shop', 'coop shop location', 'location of coop', 'where is uts coop', 'where is the co-op', 'co-op location'],
-                answer: "The UTS Co-op Shop is located inside the UTS campus in Sibu, right beside the UTS Street Cafe. Students can easily find it by locating the UTS Street Cafe, as the Co-op Shop is situated next to it."
+                keywords: ['campus services', 'service', 'services', 'facilities', 'portal', 'oculus', 'sarawak pay', 'finance', 'wifi', 'wi-fi', 'lounge', 'solvedesk', 'it support', 'helpdesk'],
+                answer: RESPONSES.services
             },
             {
                 id: 'printing',
-                keywords: ['print', 'printing', 'photocopy', 'photostat', 'notes', 'assignment', 'papercut', 'mfp', 'arc', 'library', 'top up', 'topup', 'coop', 'co-op', 'shop', 'stationery', 'stationary'],
-                answer: "You can use the computers on the ground floor of the Academic Resources Centre (ARC) and the PaperCut/MFP printing facilities (printing credit can be topped up at the library, Mon–Fri, 9:00 AM–4:00 PM). Alternatively, the UTS Co-op Shop also offers printing services and sells stationery, accepting cash, QR code, and Touch 'n Go (TNG) eWallet."
+                keywords: ['printing & arc', 'print', 'printing', 'photocopy', 'photostat', 'notes', 'assignment', 'papercut', 'mfp', 'arc', 'library', 'top up', 'topup', 'stationery', 'stationary'],
+                answer: RESPONSES.printing
             },
             {
-                id: 'feedback',
+                id: 'complaints',
                 keywords: ['complaint', 'complain', 'feedback', 'report', 'issue', 'problem', 'supervisor', 'student affairs', 'facility management'],
-                answer: "You can submit feedback to the Student Affairs department or campus facility management office, or approach the cafeteria supervisor on duty."
+                answer: RESPONSES.complaints
             }
         ];
 
-        // Special Handling Rules
         const LIMITATION_KEYWORDS = [
             'stock', 'left', 'right now', 'live', 'real-time', 'realtime',
             'available now', 'stall 2', 'sold out', 'exact menu today'
         ];
 
-        const LIMITATION_RESPONSE =
-            "I cannot check live menus, daily specials, or real-time stall stock right now because this chatbot uses static verified campus information rather than a live database. Please check directly at the stall counter for current availability.";
-
-        const FALLBACK_RESPONSE =
-            "Sorry, I can only help with basic UTS campus food and service enquiries (such as Street Cafe hours, meal prices, payment methods, ARC printing, the UTS Co-op Shop, and campus support contacts). Please try rephrasing your question or tap one of the quick-reply buttons below.";
-
         // ---------------------------------------------------------
-        // 2. Preprocessing & Rule-Based Matcher
+        // 2. Preprocessing & Deterministic Rule-Based Matcher
         // ---------------------------------------------------------
         function preprocess(text) {
             return String(text || '')
                 .toLowerCase()
-                .replace(/[^\w\s'-]/g, ' ')
+                .replace(/[^\w\s&'-]/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
         }
@@ -334,14 +338,29 @@
                 return "Please type a question or tap one of the quick-reply buttons below.";
             }
 
-            // 1) Limitation probe check (live menus / stock)
+            // 1) Limitation probe check (live menus / real-time stock)
             for (const term of LIMITATION_KEYWORDS) {
                 if (clean.includes(term)) {
-                    return LIMITATION_RESPONSE;
+                    return RESPONSES.limitation;
                 }
             }
 
-            // 2) Score each knowledge-base entry by keyword/synonym hits
+            // 2) Co-op Shop location check FIRST (before printing/services)
+            const mentionsCoop = /\b(coop|co-op|co-op shop)\b/.test(clean);
+            const asksLocation = /\b(where|location|located|beside|next to|find)\b/.test(clean);
+            if (mentionsCoop && asksLocation) {
+                return RESPONSES.coop_location;
+            }
+
+            // 3) Exact quick-reply chip shortcuts
+            if (clean === 'operating hours') return RESPONSES.hours;
+            if (clean === 'meal prices') return RESPONSES.prices;
+            if (clean === 'payment methods') return RESPONSES.payment;
+            if (clean === 'printing & arc') return RESPONSES.printing;
+            if (clean === 'campus services') return RESPONSES.services;
+            if (clean === 'halal & dietary') return RESPONSES.halal;
+
+            // 4) Score each knowledge-base entry
             let bestEntry = null;
             let bestScore = 0;
 
@@ -349,29 +368,25 @@
                 let score = 0;
                 for (const kw of entry.keywords) {
                     const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    const wordRegex = new RegExp(`\\b${escaped}\\b`, 'i');
-                    if (wordRegex.test(clean) || (kw.includes(' ') && clean.includes(kw))) {
+                    const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+                    if (regex.test(clean) || (kw.includes(' ') && clean.includes(kw))) {
                         score += kw.includes(' ') ? 2.5 : 1;
                     }
                 }
 
-                // Tie-breaker boosts for specific intents
-                if (entry.id === 'halal_veg' && /\b(halal|vegetarian|vegan|veg|allergy|allergies|dietary)\b/.test(clean)) {
+                if (entry.id === 'halal' && /\b(halal|vegetarian|vegan|veg|allergy|allergies|dietary)\b/.test(clean)) {
                     score += 3;
                 }
                 if (entry.id === 'prices' && /\b(price|cost|how much|rm|ringgit|compare)\b/.test(clean)) {
                     score += 2.5;
                 }
-                if (entry.id === 'printing' && /\b(print|printing|photocopy|photostat|notes|assignment|papercut|mfp|coop|co-op|stationery|stationary)\b/.test(clean)) {
+                if (entry.id === 'printing' && /\b(print|printing|photocopy|photostat|notes|assignment|papercut|mfp|arc|stationery|stationary)\b/.test(clean)) {
                     score += 3;
-                }
-                if (entry.id === 'coop_location' && /\b(where|location|located|beside|next to)\b/.test(clean) && /\b(coop|co-op|co-op shop)\b/.test(clean)) {
-                    score += 5;
                 }
                 if (entry.id === 'hours' && /\b(open|close|closing|opening|hours|schedule|time|canteen|street cafe)\b/.test(clean)) {
                     score += 2;
                 }
-                if (entry.id === 'payment' && /\b(pay|payment|qr|duitnow|ewallet|e-wallet|tng|cashless|cash)\b/.test(clean) && !/\b(print|printing|coop|co-op|stationery|stationary)\b/.test(clean)) {
+                if (entry.id === 'payment' && /\b(pay|payment|qr|duitnow|ewallet|e-wallet|tng|cashless|cash)\b/.test(clean) && !/\b(print|printing|stationery|stationary)\b/.test(clean)) {
                     score += 2;
                 }
 
@@ -385,12 +400,14 @@
                 return bestEntry.answer;
             }
 
-            return FALLBACK_RESPONSE;
+            return RESPONSES.fallback;
         }
 
         // ---------------------------------------------------------
-        // 3. UI Helpers
+        // 3. UI Helpers & Single-Send Dispatch
         // ---------------------------------------------------------
+        let isBotReplying = false;
+
         function formatTime(date = new Date()) {
             return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         }
@@ -444,18 +461,21 @@
         }
 
         function handleQuestion(rawText) {
-            const trimmed = String(rawText || '').trim();
-            if (!trimmed) return;
+            const query = String(rawText || '').trim();
+            if (!query || isBotReplying) return;
 
-            appendMessage(trimmed, 'user');
+            isBotReplying = true;
+            appendMessage(query, 'user');
             const typingEl = showTypingIndicator();
-            const delay = 500 + Math.floor(Math.random() * 201); // 500–700ms delay
+            const delay = 500 + Math.floor(Math.random() * 201); // 500-700ms
 
             setTimeout(() => {
                 if (typingEl && typingEl.parentNode) {
                     typingEl.parentNode.removeChild(typingEl);
                 }
-                appendMessage(getBotReply(trimmed), 'bot');
+                const reply = getBotReply(query);
+                appendMessage(reply, 'bot');
+                isBotReplying = false;
             }, delay);
         }
 
@@ -481,7 +501,6 @@
                 const ctx = qrCanvas.getContext('2d');
                 if (!ctx) throw new Error('Canvas 2D unavailable');
 
-                // Use reliable scannable QR image API first; fall back to inline canvas pattern if offline
                 qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=0f294a&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
                 qrImage.classList.remove('hidden');
                 qrCanvas.classList.add('hidden');
@@ -540,7 +559,7 @@
         }
 
         // ---------------------------------------------------------
-        // 5. Event Listeners
+        // 5. Event Listeners (Delegated, Single-Send)
         // ---------------------------------------------------------
         chatForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -550,14 +569,16 @@
             chatInput.focus();
         });
 
-        document.querySelectorAll('.chip-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                handleQuestion(btn.dataset.prompt || btn.textContent);
-            });
+        quickReplyBar.addEventListener('click', (e) => {
+            const chip = e.target.closest('.chip-btn');
+            if (!chip) return;
+            const question = (chip.getAttribute('data-question') || chip.textContent || '').trim();
+            handleQuestion(question);
         });
 
         clearChatBtn.addEventListener('click', () => {
             chatStream.innerHTML = '';
+            isBotReplying = false;
             showWelcome();
             showToast('Chat cleared');
         });
@@ -578,7 +599,6 @@
             }
         });
 
-        // Initialize on load
         window.onload = function () {
             const liveUrl = window.location.href.startsWith('http')
                 ? window.location.href
