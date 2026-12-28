@@ -313,62 +313,62 @@
         const KNOWLEDGE_BASE = [
             {
                 id: 'hours',
-                keywords: ['hour', 'hours', 'open', 'close', 'closing', 'opening', 'time', 'schedule', 'weekday', 'weekend', 'when'],
-                context: ['cafeteria', 'canteen', 'food', 'dining', 'eat', 'court'],
+                keywords: ['open', 'close', 'hours', 'hour', 'schedule', 'canteen', 'street cafe', 'cafe', 'weekend', 'weekday', 'time', 'when'],
+                context: ['cafeteria', 'canteen', 'food', 'dining', 'eat', 'court', 'street cafe'],
                 requireEither: true,
-                answer: "The main UTS campus cafeteria typically operates from <strong>7:30 AM to 6:00 PM on weekdays (Monday–Friday)</strong>. Operating hours may vary during weekends, public holidays, and semester breaks."
-            },
-            {
-                id: 'prices',
-                keywords: ['price', 'prices', 'cost', 'how much', 'rm', 'ringgit', 'budget', 'cheap', 'expensive', 'rate', 'fee'],
-                answer: "A standard student meal generally ranges from <strong>RM 6 to RM 12</strong>, while hot or cold drinks typically cost <strong>RM 2 to RM 5</strong> depending on the stall and portion size."
+                answer: "UTS Street Cafe typically operates <strong>Monday–Friday from 7:30 AM to 9:00 PM</strong>, and <strong>Saturday–Sunday from 8:30 AM to 9:00 PM</strong>. Hours may vary during public holidays and semester breaks."
             },
             {
                 id: 'food_options',
-                keywords: ['food', 'menu', 'option', 'options', 'eat', 'meal', 'meals', 'rice', 'nasi', 'noodle', 'noodles', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner', 'drink', 'drinks', 'beverage', 'beverages', 'sell'],
-                answer: "Students can usually find <strong>local rice dishes</strong> (nasi campur, nasi goreng), <strong>noodles</strong>, <strong>fried snacks</strong>, light breakfast items, and hot/cold beverages at the campus cafeteria and stalls."
+                keywords: ['food', 'eat', 'menu', 'dish', 'dishes', 'nasi', 'noodle', 'noodles', 'snack', 'snacks', 'breakfast', 'lunch', 'dinner', 'drink', 'drinks', 'option', 'options', 'meal', 'meals', 'beverage'],
+                answer: "Students can usually find local rice dishes (<strong>nasi campur, nasi goreng</strong>), <strong>noodles</strong>, <strong>fried snacks</strong>, light breakfast items, and cold/hot beverages at the campus cafeteria and stalls."
+            },
+            {
+                id: 'prices',
+                keywords: ['cost', 'price', 'prices', 'expensive', 'cheap', 'rm', 'ringgit', 'drink', 'meal', 'budget', 'how much', 'rate', 'fee'],
+                answer: "A standard student meal generally ranges from <strong>RM 6 to RM 12</strong>, while drinks typically cost <strong>RM 2 to RM 5</strong> depending on the stall and portion size."
             },
             {
                 id: 'halal_veg',
-                keywords: ['halal', 'vegetarian', 'vegan', 'diet', 'dietary', 'allergy', 'allergies', 'pork', 'no meat', 'meatless'],
-                answer: "Most campus food stalls serve <strong>halal-friendly meals</strong>. For strict vegetarian or allergy-specific dietary requests, please confirm directly with the stall vendor before placing your order."
+                keywords: ['halal', 'vegetarian', 'veg', 'dietary', 'diet', 'allergy', 'allergies', 'vegan', 'pork-free', 'pork free'],
+                answer: "Most campus food stalls serve <strong>halal-friendly meals</strong>. For strict vegetarian or allergy-specific requests, please check directly with the stall vendor before ordering."
             },
             {
                 id: 'payment',
-                keywords: ['pay', 'payment', 'payments', 'ewallet', 'e-wallet', 'qr', 'duitnow', 'tng', 'touch n go', 'touch \'n go', 'cash', 'cashless', 'card'],
-                answer: "Most cafeteria stalls accept <strong>cash</strong> as well as cashless payments such as <strong>DuitNow QR</strong> and <strong>Touch 'n Go eWallet</strong>."
+                keywords: ['pay', 'payment', 'payments', 'qr', 'duitnow', 'tng', 'touch n go', 'touch \'n go', 'ewallet', 'e-wallet', 'cash', 'cashless', 'transfer'],
+                answer: "Most stalls accept <strong>cash</strong> as well as cashless payments such as <strong>DuitNow QR</strong> and <strong>Touch 'n Go eWallet</strong>."
             },
             {
                 id: 'ordering',
-                keywords: ['order', 'ordering', 'buy', 'purchase', 'procedure', 'how to order', 'queue', 'counter', 'pickup', 'pick up'],
-                answer: "To order food at the campus cafeteria: <strong>1)</strong> Choose your dish and order directly at the stall counter, <strong>2)</strong> Pay via cash or QR code, and <strong>3)</strong> Wait for your meal to be prepared or for your number to be called."
+                keywords: ['order', 'ordering', 'buy', 'counter', 'queue', 'pickup', 'pick up', 'purchase'],
+                answer: "You can order directly at the counter, pay via <strong>cash or QR code</strong>, and wait for your order to be prepared or called."
             },
             {
                 id: 'water',
-                keywords: ['water', 'refill', 'dispenser', 'fountain', 'drinking', 'bottle', 'filtered'],
-                answer: "Yes! Filtered <strong>drinking water refill stations</strong> are typically located near the main academic blocks and common student areas, allowing you to refill a reusable bottle for free."
-            },
-            {
-                id: 'printing',
-                keywords: ['print', 'printing', 'printer', 'photocopy', 'copy', 'scan', 'notes', 'assignment', 'document'],
-                answer: "<strong>Printing and photocopying services</strong> are available inside the university library and at designated student service kiosks using cashless payment or prepaid credit."
+                keywords: ['water', 'refill', 'dispenser', 'bottle', 'drinking water', 'filtered'],
+                answer: "Yes, <strong>filtered water dispensers</strong> are typically placed near main academic blocks and common student areas so you can refill a reusable bottle for free."
             },
             {
                 id: 'services',
-                keywords: ['service', 'services', 'facility', 'facilities', 'library', 'wifi', 'wi-fi', 'lounge', 'internet', 'study', 'registry', 'other'],
-                answer: "Available campus services include the <strong>library</strong>, student printing/photocopy kiosks, <strong>campus Wi-Fi</strong>, student lounge areas, and the <strong>Student Affairs / Academic Registry counter</strong>."
+                keywords: ['service', 'services', 'library', 'wifi', 'wi-fi', 'lounge', 'student affairs', 'facilities', 'facility', 'registry', 'other'],
+                answer: "Common services include the <strong>library</strong>, student printing/photocopy kiosks, <strong>Wi-Fi access</strong>, student lounge areas, and the <strong>Student Affairs/Academic Registry counter</strong>."
+            },
+            {
+                id: 'printing',
+                keywords: ['print', 'printing', 'photocopy', 'copy', 'notes', 'assignment', 'kiosk', 'paper'],
+                answer: "<strong>Printing and photocopying services</strong> are usually available inside the library or at designated student service kiosks using cashless payment or prepaid credit."
             },
             {
                 id: 'feedback',
-                keywords: ['complaint', 'complain', 'feedback', 'report', 'issue', 'problem', 'contact', 'who', 'manager', 'supervisor', 'dirty', 'hygiene', 'suggest'],
-                answer: "If you have feedback or a complaint about campus food or services, you can reach out to the <strong>Student Affairs department</strong>, the <strong>campus facility management office</strong>, or speak directly to the <strong>cafeteria supervisor on duty</strong>."
+                keywords: ['complaint', 'complain', 'feedback', 'report', 'contact', 'issue', 'problem', 'supervisor', 'who', 'manager'],
+                answer: "You can submit feedback to the <strong>Student Affairs department</strong> or <strong>campus facility management office</strong>, or approach the <strong>cafeteria supervisor on duty</strong>."
             }
         ];
 
         // Triggers specifically for real-time limitation questions (Test #10)
         const REALTIME_TRIGGERS = [
-            'right now', 'live', 'stock', 'left in stock', 'available now', 'sold out',
-            'inventory', 'current queue', 'wait time right now', 'today\'s exact menu',
+            'right now', 'live', 'stock', 'left at stall', 'left in stock', 'available now', 'sold out',
+            'inventory', 'current queue', 'wait time right now', 'exact menu today',
             'exact menu', 'stall 1', 'stall 2', 'stall 3', 'stall 4', 'how many left',
             'currently available', 'at this moment'
         ];
@@ -378,7 +378,7 @@
 
         // Standard responses
         const REALTIME_LIMITATION_RESPONSE =
-            "I'm unable to check <strong>live stock, real-time queues, or exact stall menus right now</strong>. Because I am a rule-based chatbot running on <strong>static pre-loaded data</strong>, I don't have access to live vendor inventory systems. Please visit the stall counter directly to confirm today's availability.";
+            "I'm unable to check <strong>real-time stall stock, live menus, or current queue times</strong> because I use <strong>static campus information</strong>. Please check directly at the counter for today's availability.";
 
         const FALLBACK_RESPONSE =
             "Sorry, I can only answer questions about <strong>campus food options, prices, operating hours, payment methods, and basic campus services</strong>. Please check with Student Affairs or the cafeteria counter for that request.";
@@ -457,7 +457,12 @@
         // 4. Rule-Based Keyword & Synonym Matching Engine
         // ---------------------------------------------------------
         function getBotResponse(rawQuery) {
-            const query = rawQuery.toLowerCase().trim();
+            // Convert to lowercase, trim whitespace, and strip common punctuation
+            const query = rawQuery
+                .toLowerCase()
+                .trim()
+                .replace(/[^\w\s'-]/g, '')
+                .replace(/\s+/g, ' ');
 
             if (!query) {
                 return "Please type a question about campus food or services so I can help you.";
@@ -524,7 +529,7 @@
             typingIndicator.classList.remove('hidden');
             scrollToBottom();
 
-            const delay = Math.min(900, 450 + clean.length * 8);
+            const delay = Math.floor(Math.random() * 201) + 500; // 500–700ms delay
             setTimeout(() => {
                 typingIndicator.classList.add('hidden');
                 const reply = getBotResponse(clean);
