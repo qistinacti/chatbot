@@ -123,7 +123,7 @@
         <!-- Scrollable Chat Stream -->
         <main id="chatStream" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3 bg-slate-50" aria-live="polite"></main>
 
-        <!-- Horizontally Scrollable Quick-Reply Chips (NO Co-op Shop chip) -->
+        <!-- Horizontally Scrollable Quick-Reply Chips (6 chips, NO Co-op Shop chip) -->
         <div class="bg-white border-t border-slate-200 px-3 pt-2.5 pb-1.5 shrink-0">
             <div id="quickReplyBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" role="group" aria-label="Quick reply suggestions">
                 <button type="button" data-question="Operating hours" class="chip-btn shrink-0 min-h-[44px] px-3.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 border border-slate-200 transition">Operating hours</button>
@@ -245,20 +245,20 @@
         const toastBox = document.getElementById('toastBox');
 
         // ---------------------------------------------------------
-        // 1. Knowledge Base & Exact Responses
+        // 1. Knowledge Base & Exact Responses (No Service Kiosks)
         // ---------------------------------------------------------
         const RESPONSES = {
-            hours: "UTS Street Cafe typically operates Monday–Friday from 7:30 AM to 9:00 PM, and Saturday–Sunday from 8:30 AM to 9:00 PM. Hours may vary during public holidays and semester breaks.",
+            hours: "UTS Street Cafe operates Monday–Friday from 7:30 AM to 9:00 PM, and Saturday–Sunday from 8:30 AM to 9:00 PM. Hours may vary during public holidays and semester breaks.",
             food: "Students can usually find local rice dishes (nasi campur, nasi goreng), noodles, fried snacks, light breakfast items, and cold/hot beverages at the campus cafeteria and stalls.",
             prices: "A standard student meal generally ranges from RM 6 to RM 12, while drinks typically cost RM 2 to RM 5 depending on the stall and portion size.",
             halal: "Most campus food stalls serve halal-friendly meals. For strict vegetarian or allergy-specific requests, please check directly with the stall vendor before ordering.",
             payment: "Most stalls accept cash as well as cashless payments such as DuitNow QR and Touch 'n Go eWallet.",
             ordering: "You can order directly at the counter, pay via cash or QR code, and wait for your order to be prepared or called.",
             water: "Yes, filtered water dispensers are typically placed near main academic blocks and common student areas so you can refill a reusable bottle for free.",
-            services: "Common services include the Academic Resources Centre (ARC), the UTS Co-op Shop (stationery and printing services), the UTS Student Portal (including OCULUS and timetables), Sarawak Pay / online banking payments, the Finance Department counter, Wi-Fi access, student lounge areas, and IT support via UTS SOLVEDESK (icthelpdesk@uts.edu.my or 084-367345/346/687/677).",
-            printing: "You can use the computers on the ground floor of the Academic Resources Centre (ARC) and the PaperCut/MFP printing facilities (printing credit can be topped up at the library, Mon–Fri, 9:00 AM–4:00 PM). Alternatively, the UTS Co-op Shop also offers printing services and sells stationery, accepting cash, QR code, and Touch 'n Go (TNG) eWallet.",
-            coop_location: "The UTS Co-op Shop is located inside the UTS campus in Sibu, right beside the UTS Street Cafe. Students can easily find it by locating the UTS Street Cafe, as the Co-op Shop is situated next to it.",
-            complaints: "You can submit feedback to the Student Affairs department or campus facility management office, or approach the cafeteria supervisor on duty.",
+            services: "Common services include the Academic Resources Centre (ARC), the UTS Co-op Shop (stationery and printing services), the UTS Student Portal (including OCULUS and timetables), Sarawak Pay / online banking, the Finance Department counter, Wi-Fi, student lounges, and IT support via UTS SOLVEDESK (icthelpdesk@uts.edu.my or 084-367345/346/687/677).",
+            printing: "You can use the computers on the ground floor of the Academic Resources Centre (ARC) and the PaperCut/MFP printing facilities (library top-up Mon–Fri, 9:00 AM–4:00 PM). Alternatively, the UTS Co-op Shop offers printing services and sells stationery, accepting cash, QR code, and Touch 'n Go (TNG) eWallet.",
+            coop_location: "The UTS Co-op Shop is located inside the UTS campus in Sibu, right beside the UTS Street Cafe. Students can easily find it by locating the UTS Street Cafe, as the Co-op Shop is situated next to it. Operating hours: Monday–Friday, 7:30 AM–4:30 PM; Saturday–Sunday, Closed.",
+            complaints: "You can submit feedback to the Student Affairs department, the campus facility management office, or the cafeteria supervisor on duty.",
             limitation: "I cannot check live menus, daily specials, or real-time stall stock right now because this chatbot uses static verified campus information rather than a live database. Please check directly at the stall counter for current availability.",
             fallback: "Sorry, I can only help with basic UTS campus food and service enquiries (such as operating hours, meal prices, payment methods, ARC printing, the UTS Co-op Shop, and campus support contacts). Please try rephrasing your question or tap one of the quick-reply buttons below."
         };
@@ -338,17 +338,17 @@
                 return "Please type a question or tap one of the quick-reply buttons below.";
             }
 
-            // 1) Limitation probe check (live menus / real-time stock)
+            // 1) Live data limitation probe
             for (const term of LIMITATION_KEYWORDS) {
                 if (clean.includes(term)) {
                     return RESPONSES.limitation;
                 }
             }
 
-            // 2) Co-op Shop location check FIRST (before printing/services)
+            // 2) Priority route: Co-op Shop location & hours BEFORE printing/services
             const mentionsCoop = /\b(coop|co-op|co-op shop)\b/.test(clean);
-            const asksLocation = /\b(where|location|located|beside|next to|find)\b/.test(clean);
-            if (mentionsCoop && asksLocation) {
+            const asksLocationOrHours = /\b(where|location|located|beside|next to|find|hours|open|close|opening|closing)\b/.test(clean);
+            if (mentionsCoop && asksLocationOrHours) {
                 return RESPONSES.coop_location;
             }
 
@@ -360,7 +360,7 @@
             if (clean === 'campus services') return RESPONSES.services;
             if (clean === 'halal & dietary') return RESPONSES.halal;
 
-            // 4) Score each knowledge-base entry
+            // 4) Weighted keyword matching
             let bestEntry = null;
             let bestScore = 0;
 
@@ -473,9 +473,14 @@
                 if (typingEl && typingEl.parentNode) {
                     typingEl.parentNode.removeChild(typingEl);
                 }
-                const reply = getBotReply(query);
-                appendMessage(reply, 'bot');
-                isBotReplying = false;
+                try {
+                    const reply = getBotReply(query);
+                    appendMessage(reply, 'bot');
+                } catch (err) {
+                    appendMessage("Sorry, something went wrong while processing your question. Please try again.", 'bot');
+                } finally {
+                    isBotReplying = false;
+                }
             }, delay);
         }
 
